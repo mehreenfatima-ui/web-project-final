@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d3557"/><stop offset="0.45" stop-color="#6d6a9c"/>
+      <stop offset="0.75" stop-color="#f4a261"/><stop offset="1" stop-color="#ffd9a0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity="0.95"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2b880"/><stop offset="1" stop-color="#27506b"/>
+    </linearGradient>
+    <clipPath id="water"><rect x="0" y="740" width="1600" height="160"/></clipPath>
+    <g id="far">
+      <path d="M0 740 L0 520 L180 400 L300 480 L470 330 L640 470 L760 410 L960 560 L1120 380 L1300 500 L1450 420 L1600 520 L1600 740 Z" fill="#6a86ad"/>
+      <path d="M470 330 L430 372 L455 366 L470 384 L490 364 L512 374 Z" fill="#ffffff" opacity="0.9"/>
+      <path d="M1120 380 L1085 418 L1105 412 L1120 428 L1138 410 L1158 420 Z" fill="#ffffff" opacity="0.9"/>
+    </g>
+    <g id="near">
+      <path d="M0 740 L0 640 L220 540 L420 650 L650 560 L900 680 L1150 580 L1400 670 L1600 600 L1600 740 Z" fill="#2c5a66"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="800" cy="620" r="260" fill="url(#glow)"/>
+  <circle cx="800" cy="650" r="62" fill="#fff0b8"/>
+  <use href="#far"/>
+  <use href="#near"/>
+  <rect y="740" width="1600" height="160" fill="url(#lake)"/>
+  <g clip-path="url(#water)" opacity="0.35" transform="translate(0,1480) scale(1,-1)">
+    <use href="#far"/><use href="#near"/>
+  </g>
+  <ellipse cx="800" cy="770" rx="70" ry="9" fill="#fff0b8" opacity="0.55"/>
+  <ellipse cx="800" cy="795" rx="120" ry="7" fill="#fff0b8" opacity="0.3"/>
+  <g fill="#14352f">
+    <path d="M60 760 L110 640 L160 760 Z"/><path d="M130 760 L190 620 L250 760 Z"/><path d="M230 760 L275 665 L320 760 Z"/>
+    <path d="M1290 760 L1340 650 L1390 760 Z"/><path d="M1360 760 L1425 615 L1490 760 Z"/><path d="M1460 760 L1510 660 L1560 760 Z"/>
+  </g>
+</svg>
