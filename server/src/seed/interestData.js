@@ -1,0 +1,63 @@
+// Interest tags for every sample activity. Keys come from utils/interests.js.
+export const activityInterests = {
+  // Hunza
+  "Baltit Fort visit": ["heritage"],
+  "Attabad Lake boating": ["lakes", "boating", "mountains"],
+  "Eagle's Nest viewpoint": ["viewpoints", "mountains"],
+  "Handicraft and gemstone workshop visit": ["shopping"],
+  "Traditional Hunza cooking class": ["food"],
+  "Rakaposhi viewpoint walk": ["hiking", "mountains", "viewpoints"],
+  // Swat
+  "Malam Jabba chairlift and viewpoint": ["chairlifts", "mountains", "viewpoints"],
+  "Mahodand Lake trip": ["lakes", "boating", "adventure", "mountains"],
+  "Swat Museum visit": ["heritage"],
+  "Embroidery and handicraft market visit": ["shopping"],
+  "Swati food tasting session": ["food"],
+  "Fizagat Park riverside walk": ["hiking"],
+  "Jarogo Waterfall hike": ["waterfalls", "hiking", "mountains"],
+  // Naran Kaghan
+  "Saiful Malook Lake jeep trip": ["lakes", "boating", "adventure", "mountains"],
+  "Lalazar Plateau": ["mountains", "hiking", "viewpoints"],
+  "Babusar Top viewpoint": ["mountains", "viewpoints", "adventure"],
+  "Local tea and cafe session": ["food"],
+  "Handicraft and shawl shopping": ["shopping"],
+  "Kaghan trout tasting session": ["food"],
+  "Kiwai Waterfall visit": ["waterfalls"],
+  // Lahore
+  "Lahore Fort tour": ["heritage"],
+  "Badshahi Mosque visit": ["heritage"],
+  "Walled City food walk": ["food", "heritage"],
+  "Lahore Museum visit": ["heritage"],
+  "Punjabi cooking class": ["food"],
+  "Anarkali handicraft and bazaar tour": ["shopping"],
+  // Skardu
+  "Shigar Fort visit": ["heritage"],
+  "Upper Kachura Lake visit": ["lakes", "mountains"],
+  "Deosai Plains jeep trip": ["mountains", "adventure", "viewpoints"],
+  "Skardu bazaar and handicraft visit": ["shopping"],
+  "Balti cooking and tea session": ["food"],
+  "Satpara Lake viewpoint": ["lakes", "viewpoints"],
+  "Manthokha Waterfall day trip": ["waterfalls", "mountains"],
+  // Murree
+  "Mall Road walk and shopping": ["shopping"],
+  "Patriata chairlift and cable car": ["chairlifts", "mountains", "viewpoints"],
+  "Nathia Gali forest walk": ["hiking", "mountains"],
+  "Local cafe and chai session": ["food"],
+  "Indoor games evening at the hotel": [],
+  "Kashmiri shawl and handicraft shopping": ["shopping"],
+  // Neelum Valley
+  "Arang Kel chairlift and village walk": ["chairlifts", "hiking", "mountains"],
+  "Sharda village and river visit": ["heritage"],
+  "Keran riverside walk and boating": ["boating", "hiking"],
+  "Kashmiri tea and food tasting": ["food"],
+  "Local craft and wood-carving visit": ["shopping"],
+  "Indoor games and storytelling evening": [],
+  "Kutton Waterfall visit": ["waterfalls"],
+  // Chitral
+  "Chitral Fort and Shahi Mosque visit": ["heritage"],
+  "Kalash valley cultural visit": ["heritage", "hiking"],
+  "Chitral bazaar and handicraft walk": ["shopping"],
+  "Chitrali cooking and tea session": ["food"],
+  "Chitral River walk": ["hiking"],
+  "Tirich Mir viewpoint": ["mountains", "viewpoints"],
+};

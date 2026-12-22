@@ -1,0 +1,6 @@
+node_modules
+dist
+.env
+# Your database holds user accounts (password hashes). Keep it out of public Git repos.
+# Delete the next line if you WANT to commit it (for example to submit it with the project).
+server/data/*.db
