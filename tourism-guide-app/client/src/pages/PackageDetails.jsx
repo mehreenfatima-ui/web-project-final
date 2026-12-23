@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import SmartImage from "../components/SmartImage.jsx";
+import PlanMap from "../components/PlanMap.jsx";
 import OptionSection from "../components/OptionSection.jsx";
 import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -109,6 +110,11 @@ export default function PackageDetails() {
   const { package: pkg, places } = data;
   const dest = pkg.destination;
   const remaining = quote ? Number(balance) - quote.total : null;
+  // What is on the map: the destination city and the places chosen so far (it updates as you choose)
+  const chosen = [
+    places.hotel.find((p) => p.id === sel.hotel), places.restaurant.find((p) => p.id === sel.restaurant),
+    ...places.activity.filter((p) => sel.activities.includes(p.id)),
+  ].filter(Boolean);
   const toggleActivity = (aid) =>
     setSel({ ...sel, activities: sel.activities.includes(aid) ? sel.activities.filter((x) => x !== aid) : [...sel.activities, aid] });
 
@@ -119,7 +125,7 @@ export default function PackageDetails() {
       </Link>
 
       <section className="relative rounded-2xl overflow-hidden min-h-[220px] flex items-end">
-        <SmartImage src={dest.image} query={dest.imageQuery || `${dest.name} Pakistan`} alt={dest.name} className="absolute inset-0 w-full h-full" />
+        <SmartImage src={dest.image} query={dest.imageQuery || `${dest.name} Pakistan`} alt={dest.name} className="absolute inset-0 w-full h-full" fit="cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
         <div className="relative z-10 p-6 sm:p-10 text-white">
           <h1 className="text-3xl sm:text-4xl font-bold">{isEdit ? "Edit trip: " : ""}{pkg.title}</h1>
@@ -162,6 +168,11 @@ export default function PackageDetails() {
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <div className="card flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">Where you will stay and go</h2>
+            <PlanMap destination={dest} chosen={chosen} options={[...places.hotel, ...places.restaurant, ...places.activity]} height={280} />
+          </div>
+
           <div className="card flex flex-col gap-3" aria-live="polite">
             <h2 className="text-lg font-semibold">Package price</h2>
             {!quote ? <p className="text-sm text-gray-500">Calculating...</p> : (

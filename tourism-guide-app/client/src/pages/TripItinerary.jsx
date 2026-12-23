@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import ItineraryDay from "../components/ItineraryDay.jsx";
+import ForecastPanel from "../components/ForecastPanel.jsx";
 import { api } from "../services/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatDate, formatDay } from "../utils/dates.js";
@@ -98,6 +99,8 @@ export default function TripItinerary() {
         <p className="text-sm text-gray-600 bg-gray-100 rounded-lg p-3">You can view this itinerary. Only the trip owner can change the weather or swap plans.</p>
       )}
 
+      <ForecastPanel tripId={tripId} token={token} canEdit={canEdit} busy={busy} run={run} refreshKey={days.map((d) => d.weather).join(",")} />
+
       {it.unscheduled.length > 0 && (
         <p className="text-sm bg-sky-50 border border-sky-300 text-sky-900 rounded-lg p-3">
           Chosen but not scheduled (there are only {trip.days * 2 - 1} activity slots): {it.unscheduled.map((a) => a.name).join(", ")}.
@@ -123,15 +126,15 @@ export default function TripItinerary() {
       </div>
 
       {!viewAll ? (
-        <ItineraryDay day={current} canEdit={canEdit} alternatives={alternatives} busy={busy} run={run} />
+        <ItineraryDay day={current} canEdit={canEdit} alternatives={alternatives} busy={busy} run={run} destination={it.destination} />
       ) : (
         <div className="flex flex-col gap-10">
-          {days.map((d) => <ItineraryDay key={d.day} day={d} canEdit={canEdit} alternatives={alternatives} busy={busy} run={run} />)}
+          {days.map((d) => <ItineraryDay key={d.day} day={d} canEdit={canEdit} alternatives={alternatives} busy={busy} run={run} destination={it.destination} mapOpen={false} />)}
         </div>
       )}
 
       <p className="text-xs text-gray-500">
-        Timings are suggestions: check road conditions and opening hours locally. Weather is set by hand for now; a live forecast can be connected later.
+        Timings are suggestions: check road conditions and opening hours locally. Weather can be filled in from the live forecast above or set by hand for each day.
       </p>
     </div>
   );

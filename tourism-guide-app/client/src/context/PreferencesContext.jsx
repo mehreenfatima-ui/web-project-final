@@ -64,10 +64,9 @@ export function PreferencesProvider({ children }) {
   };
   const toggle = (key) => update(selected.includes(key) ? selected.filter((k) => k !== key) : [...selected, key]);
   const clear = () => update([]);
-  const setAll = (list) => update(list);
 
   return (
-    <PreferencesContext.Provider value={{ taxonomy, selected, toggle, clear, setAll }}>
+    <PreferencesContext.Provider value={{ taxonomy, selected, toggle, clear, replace: update }}>
       {children}
     </PreferencesContext.Provider>
   );

@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import SmartImage from "../components/SmartImage.jsx";
 import PlaceCard from "../components/PlaceCard.jsx";
 import PackageCard from "../components/PackageCard.jsx";
-import MapView from "../components/MapView.jsx";
+import NearbyPlaces from "../components/NearbyPlaces.jsx";
 import { api } from "../services/api.js";
 import { usePreferences } from "../context/PreferencesContext.jsx";
 
@@ -47,14 +47,14 @@ export default function DestinationDetails() {
   // Hotels, restaurants and activities have map positions (transport does not)
   const markers = [...places.hotel, ...places.restaurant, ...places.activity]
     .filter((p) => p.lat != null)
-    .map((p) => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, subtitle: p.type }));
+    .map((p) => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, kind: p.type, subtitle: p.location }));
 
   return (
     <div className="flex flex-col gap-6">
       <Link to="/explore" className="text-sm text-brand underline self-start">&larr; All destinations</Link>
 
       <section className="relative rounded-2xl overflow-hidden min-h-[280px] flex items-end">
-        <SmartImage src={d.image} query={d.imageQuery || `${d.name} Pakistan`} alt={d.name} className="absolute inset-0 w-full h-full" />
+        <SmartImage src={d.image} query={d.imageQuery || `${d.name} Pakistan`} alt={d.name} className="absolute inset-0 w-full h-full" fit="cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
         <div className="relative z-10 p-6 sm:p-10 text-white max-w-3xl">
           <h1 className="text-3xl sm:text-5xl font-bold">{d.name}</h1>
@@ -93,7 +93,7 @@ export default function DestinationDetails() {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-semibold">Locations on the map</h2>
-        <MapView places={markers.length ? markers : [{ id: d.id, name: d.name, lat: d.lat, lng: d.lng }]} />
+        <NearbyPlaces destination={d} markers={[{ id: "centre", kind: "center", name: d.name, subtitle: "City centre", lat: d.lat, lng: d.lng }, ...markers]} />
       </section>
     </div>
   );

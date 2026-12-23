@@ -204,6 +204,30 @@ CREATE TABLE IF NOT EXISTS user_interests (
   interest TEXT NOT NULL,
   PRIMARY KEY (user_id, interest)
 );
+
+-- Weather forecasts from the free Open-Meteo service. One row per destination per day, kept for a few hours so the
+-- service is not asked again and again (it also lets the itinerary show the forecast without waiting for the internet).
+CREATE TABLE IF NOT EXISTS weather_cache (
+  destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
+  date           TEXT NOT NULL,            -- YYYY-MM-DD at the destination
+  code           INTEGER,                  -- WMO weather code (0 clear ... 95 thunderstorm)
+  temp_max       REAL,
+  temp_min       REAL,
+  rain_chance    INTEGER,                  -- highest chance of rain that day, in percent
+  rain_mm        REAL,
+  fetched_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (destination_id, date)
+);
+
+-- Places found near a destination on OpenStreetMap (hotels, restaurants, sights), kept for days because they change slowly.
+CREATE TABLE IF NOT EXISTS nearby_cache (
+  destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,
+  kind           TEXT NOT NULL,            -- hotel | restaurant | sight
+  radius         INTEGER NOT NULL,         -- metres
+  data           TEXT NOT NULL,            -- JSON list of places
+  fetched_at     TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (destination_id, kind, radius)
+);
 `);
 
 // Upgrade databases created before indoor/outdoor existed (keeps all existing data)

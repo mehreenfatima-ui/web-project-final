@@ -50,7 +50,8 @@ export function generateItems({ days, pace, hotel, restaurant, activities }) {
   const plan = [];
   for (let day = 1; day <= days; day++) {
     let specs = (day === days && days > 1 ? LAST : REGULAR).map((s) => ({ ...s, day }));
-    if (day === 1 && days > 1) specs = [{ ...CHECK_IN, day }, ...specs];
+    // Day 1 of a longer trip starts with arriving and checking in, so there is no sunrise walk before it
+    if (day === 1 && days > 1) specs = [{ ...CHECK_IN, day }, ...specs.filter((s) => s.key !== "sunrise")];
     if (days === 1) specs = specs.filter((s) => s.type !== "stay");
     if (pace === "relaxed") specs = specs.filter((s) => !s.bonus);
     plan.push(specs);

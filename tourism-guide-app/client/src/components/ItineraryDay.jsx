@@ -1,5 +1,6 @@
 import { useState } from "react";
 import SettingBadge from "./SettingBadge.jsx";
+import DayMap from "./DayMap.jsx";
 import { formatDay, formatHours } from "../utils/dates.js";
 
 const kinds = {
@@ -13,7 +14,7 @@ const weatherOptions = [["sunny", "Sunny"], ["cloudy", "Cloudy"], ["rain", "Rain
 const pkr = (n) => `PKR ${Math.round(n).toLocaleString()}`;
 
 // All the plans of ONE day, with weather and swap controls for the trip owner
-export default function ItineraryDay({ day, canEdit, alternatives, busy, run, headingLevel = 2 }) {
+export default function ItineraryDay({ day, canEdit, alternatives, busy, run, destination, mapOpen = true, headingLevel = 2 }) {
   const [swapOpen, setSwapOpen] = useState(null); // id of the item whose swap list is open
   const Heading = `h${headingLevel}`;
   const rainy = day.weather === "rain";
@@ -26,6 +27,12 @@ export default function ItineraryDay({ day, canEdit, alternatives, busy, run, he
           <p className="text-sm text-gray-600">
             {formatDay(day.date)} · {day.items[0].start} to {day.items[day.items.length - 1].end} · {formatHours(day.funMinutes)} of activities and fun
           </p>
+          {day.forecast && (
+            <p className="text-xs text-gray-600 mt-0.5">
+              Forecast: {day.forecast.text}{day.forecast.tempMax != null && ` · ${Math.round(day.forecast.tempMax)}°/${Math.round(day.forecast.tempMin)}°C`}
+              {day.forecast.rainChance != null && ` · ${day.forecast.rainChance}% chance of rain`}
+            </p>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -67,6 +74,13 @@ export default function ItineraryDay({ day, canEdit, alternatives, busy, run, he
             </button>
           )}
         </div>
+      )}
+
+      {destination?.lat != null && destination?.lng != null && (
+        <details open={mapOpen} className="group">
+          <summary className="cursor-pointer text-sm font-medium text-brand mb-2">Map and route for Day {day.day}</summary>
+          <DayMap day={day} destination={destination} />
+        </details>
       )}
 
       <ol className="flex flex-col gap-3">

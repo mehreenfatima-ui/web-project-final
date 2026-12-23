@@ -1,4 +1,6 @@
 import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/authRoutes.js";
@@ -8,18 +10,28 @@ import packageRoutes from "./routes/packageRoutes.js";
 import tripRoutes from "./routes/tripRoutes.js";
 import inviteRoutes from "./routes/inviteRoutes.js";
 import recommendationRoutes from "./routes/recommendationRoutes.js";
-import discoverRoutes from "./routes/discoverRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
+import { db } from "./db/database.js";
 
 const app = express();
 
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-// Photo uploads read their own raw body (up to 5 MB), so this route goes before the 10 KB JSON parser
-app.use("/api/discover", discoverRoutes);
-
 app.use(express.json({ limit: "10kb" }));
 
-app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+// Pictures: every file in server/images is served at /pics (server/images/hunza-valley.jpg -> /pics/hunza-valley.jpg)
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+app.use("/pics", express.static(path.join(__dirname, "../images"), { maxAge: "7d" }));
+
+// Open /api/health in the browser to check that the server AND the database are working
+app.get("/api/health", (req, res) => {
+  try {
+    const destinations = Number(db.prepare("SELECT COUNT(*) AS n FROM destinations").get().n);
+    res.json({ status: "ok", destinations });
+  } catch (err) {
+    console.error("Health check failed:", err);
+    res.status(500).json({ status: "error", message: "The database could not be read." });
+  }
+});
 
 // Limit login/register attempts to slow down password guessing
 const authLimiter = rateLimit({
