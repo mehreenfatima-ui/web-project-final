@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import PlanMap from "../components/PlanMap.jsx";
 import SmartImage from "../components/SmartImage.jsx";
 import PlaceCard from "../components/PlaceCard.jsx";
 import { api } from "../services/api.js";
@@ -57,7 +56,7 @@ export default function TripDetails() {
       <Link to="/trips" className="text-sm text-brand underline self-start">&larr; My trips</Link>
 
       <section className="relative rounded-2xl overflow-hidden min-h-[240px] flex items-end">
-        <SmartImage src={d.image} query={d.imageQuery || `${d.name} Pakistan`} alt={d.name} className="absolute inset-0 w-full h-full" fit="cover" />
+        <SmartImage src={d.image} query={d.imageQuery || `${d.name} Pakistan`} alt={d.name} className="absolute inset-0 w-full h-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-black/10" aria-hidden="true" />
         <div className="relative z-10 p-6 sm:p-10 text-white">
           <h1 className="text-3xl sm:text-4xl font-bold">{trip.title}</h1>
@@ -91,12 +90,6 @@ export default function TripDetails() {
                 {choices.activities.map((a) => <PlaceCard key={a.id} place={a} />)}
               </div>
             ) : <p className="card text-sm text-gray-500">None selected</p>}
-          </section>
-
-          <section className="card flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">Map of your trip</h2>
-            <PlanMap destination={d} chosen={[choices.hotel, choices.restaurant, ...choices.activities].filter(Boolean)} height={340} />
-            <p className="text-xs text-gray-500">The itinerary page shows each day's route on the map.</p>
           </section>
 
           <section className="card flex flex-col gap-3">

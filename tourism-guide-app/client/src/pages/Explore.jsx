@@ -5,7 +5,6 @@ import DestinationCard from "../components/DestinationCard.jsx";
 import MapView from "../components/MapView.jsx";
 import PreferenceBar from "../components/PreferenceBar.jsx";
 import Recommendations from "../components/Recommendations.jsx";
-import ErrorMessage from "../components/ErrorMessage.jsx";
 import { api } from "../services/api.js";
 
 export default function Explore() {
@@ -15,13 +14,11 @@ export default function Explore() {
   const [tags, setTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0); // pressing "Try again" increases it, which asks the server again
 
   // Asks the backend whenever the search or filter changes (waits 250ms while typing)
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setError("");
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams();
@@ -42,7 +39,7 @@ export default function Explore() {
       }
     }, 250);
     return () => { active = false; clearTimeout(timer); };
-  }, [query, tag, attempt]);
+  }, [query, tag]);
 
   return (
     <section className="flex flex-col gap-5">
@@ -61,7 +58,7 @@ export default function Explore() {
       <SearchBar value={query} onChange={setQuery} />
       <TagFilter tags={tags} active={tag} onChange={setTag} />
 
-      {error && <ErrorMessage message={error} onRetry={() => setAttempt((a) => a + 1)} />}
+      {error && <p role="alert" className="bg-red-50 border border-red-300 text-red-800 rounded-lg p-3 text-sm">{error}</p>}
       {loading && !items.length && <p className="text-gray-500">Loading destinations...</p>}
       {!loading && !error && !items.length && (
         <p className="text-gray-500">No destinations match your search. If this is your first run, seed the database (see README).</p>
@@ -74,7 +71,7 @@ export default function Explore() {
       {items.length > 0 && (
         <>
           <h2 className="text-xl font-semibold">On the map</h2>
-          <MapView places={items.map((d) => ({ id: d.id, name: d.name, lat: d.lat, lng: d.lng, subtitle: d.region, link: `/destinations/${d.slug}`, linkText: "View destination" }))} />
+          <MapView places={items.map((d) => ({ id: d.id, name: d.name, lat: d.lat, lng: d.lng, subtitle: d.region }))} />
         </>
       )}
     </section>

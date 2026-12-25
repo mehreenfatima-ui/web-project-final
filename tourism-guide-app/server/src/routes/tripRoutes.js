@@ -2,7 +2,6 @@ import { Router } from "express";
 import { createTrip, listTrips, getTrip, updateTrip, deleteTrip } from "../controllers/tripController.js";
 import {
   getItinerary, setPace, setWeather, adjustDay, restoreDay, swapItem, restoreItem,
-  getForecast, applyForecast,
 } from "../controllers/itineraryController.js";
 import { getInvite, createInvite } from "../controllers/inviteController.js";
 import {
@@ -23,8 +22,6 @@ router.delete("/:id", deleteTrip); // DELETE /api/trips/:id
 // Day-by-day itinerary
 router.get("/:id/itinerary", getItinerary);                          // GET  /api/trips/:id/itinerary
 router.put("/:id/itinerary/pace", setPace);                          // PUT  .../pace
-router.get("/:id/itinerary/forecast", getForecast);                  // GET  .../forecast  (live weather forecast for the trip dates)
-router.post("/:id/itinerary/forecast/apply", applyForecast);         // POST .../forecast/apply  { adjust }
 router.put("/:id/itinerary/days/:day", setWeather);                  // PUT  .../days/2   { weather }
 router.post("/:id/itinerary/days/:day/adjust", adjustDay);           // POST .../days/2/adjust  (rain: outdoor -> indoor)
 router.post("/:id/itinerary/days/:day/restore", restoreDay);         // POST .../days/2/restore

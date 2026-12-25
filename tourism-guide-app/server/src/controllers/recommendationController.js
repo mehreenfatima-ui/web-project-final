@@ -3,10 +3,9 @@ import { transaction } from "../db/transaction.js";
 import { toDestination, toPlace } from "../db/mappers.js";
 import { withPackages } from "./destinationController.js";
 import { INTERESTS, INTEREST_KEYS, LABELS, TAG_INTERESTS, parseInterestList } from "../utils/interests.js";
-import { VISUAL_PROFILES } from "../seed/visualProfiles.js";
 
 // Every destination with its activities
-export function loadCatalog() {
+function loadCatalog() {
   const acts = db.prepare("SELECT * FROM places WHERE type = 'activity' ORDER BY id").all().map(toPlace);
   return db.prepare("SELECT * FROM destinations ORDER BY name").all().map(toDestination)
     .map((d) => ({ ...d, acts: acts.filter((a) => a.destinationId === d.id) }));
@@ -31,77 +30,47 @@ export function listInterests(req, res, next) {
   } catch (err) { next(err); }
 }
 
-// Reads "swat-valley,hunza-valley" from a web address: up to 3 destination slugs, best first.
-export function parsePickList(value) {
-  if (typeof value !== "string") return [];
-  return [...new Set(value.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean))].slice(0, 3);
-}
-
-// Ranks destinations for a list of interests. `picks` (optional) are destination slugs suggested by something else, best first
-// (the picture search suggests destinations that LOOK like the photo). A pick counts a little less than one matched interest:
-// it breaks ties and lifts a destination that fits the look, and it is included even when no interest matches, but it never
-// beats a destination that really covers more of the chosen interests.
-export function buildRecommendations(selected, picks = []) {
-  if (!selected.length && !picks.length) return [];
-  const boost = new Map(picks.map((slug, i) => [slug, [4, 3, 2][i] ?? 1]));
-
-  const ranked = loadCatalog()
-    .map((d) => {
-      const per = selected.map((key) => ({ key, ...coverage(d, key) }));
-      const ids = new Set(per.flatMap((p) => p.matching.map((a) => a.id)));
-      const matched = per.filter((p) => p.covered).length;
-      const bonus = boost.get(d.slug) ?? 0;
-      return { d, per, matched, bonus, score: matched * 10 + bonus, activityCount: ids.size };
-    })
-    .filter((r) => r.matched > 0 || r.bonus > 0)
-    // best score first, then the most matching activities, then A to Z
-    .sort((a, b) => b.score - a.score || b.activityCount - a.activityCount || a.d.name.localeCompare(b.d.name));
-
-  const withPrices = withPackages(ranked.map((r) => {
-    const { acts, ...dest } = r.d;
-    return dest;
-  }));
-  const byId = new Map(withPrices.map((d) => [d.id, d]));
-
-  return ranked.map((r) => {
-    const matchedPlaces = [...new Map(r.per.flatMap((p) => p.matching).map((a) => [a.id, a])).values()];
-    return {
-      destination: byId.get(r.d.id),
-      fit: { matched: r.matched, total: selected.length },
-      interests: r.per.map((p) => ({
-        key: p.key,
-        label: LABELS[p.key],
-        covered: p.covered,
-        viaTag: p.viaTag && p.matching.length === 0, // known for it, but no listed activity
-        activities: p.matching.slice(0, 3).map(slimActivity),
-      })),
-      matchedPlaces: matchedPlaces.map(slimActivity),
-    };
-  });
-}
-
-// GET /api/recommendations?interests=waterfalls,lakes&picks=swat-valley
+// GET /api/recommendations?interests=waterfalls,lakes
 // Destinations that offer the most of what you picked, with the activities and places that match.
 export function getRecommendations(req, res, next) {
   try {
     const selected = parseInterestList(req.query.interests);
-    const picks = parsePickList(req.query.picks);
-    res.json({ interests: selected, recommendations: buildRecommendations(selected, picks) });
-  } catch (err) { next(err); }
-}
+    if (!selected.length) return res.json({ interests: [], recommendations: [] });
 
-// GET /api/visual-profiles -> what each destination looks like, for the picture search's AI model to compare a photo with
-export function getVisualProfiles(req, res, next) {
-  try {
-    const clean = (t) => (typeof t === "string" ? t.replace(/\s+/g, " ").trim().slice(0, 200) : "");
-    const destinations = loadCatalog().map((d) => {
-      const written = (VISUAL_PROFILES[d.slug] ?? []).map(clean).filter(Boolean);
-      const prompts = written.length ? written
-        : [`${d.name}, ${d.region}, Pakistan`, ...(d.tags.length ? [`${d.tags.join(" and ").toLowerCase()} scenery in ${d.name}`] : []), clean(d.description).slice(0, 150)].filter(Boolean);
-      return { slug: d.slug, name: d.name, prompts: prompts.slice(0, 8) };
+    const ranked = loadCatalog()
+      .map((d) => {
+        const per = selected.map((key) => ({ key, ...coverage(d, key) }));
+        const ids = new Set(per.flatMap((p) => p.matching.map((a) => a.id)));
+        return { d, per, matched: per.filter((p) => p.covered).length, activityCount: ids.size };
+      })
+      .filter((r) => r.matched > 0)
+      // most interests covered first, then the most matching activities, then A to Z
+      .sort((a, b) => b.matched - a.matched || b.activityCount - a.activityCount || a.d.name.localeCompare(b.d.name));
+
+    const withPrices = withPackages(ranked.map((r) => {
+      const { acts, ...dest } = r.d;
+      return dest;
+    }));
+    const byId = new Map(withPrices.map((d) => [d.id, d]));
+
+    res.json({
+      interests: selected,
+      recommendations: ranked.map((r) => {
+        const matchedPlaces = [...new Map(r.per.flatMap((p) => p.matching).map((a) => [a.id, a])).values()];
+        return {
+          destination: byId.get(r.d.id),
+          fit: { matched: r.matched, total: selected.length },
+          interests: r.per.map((p) => ({
+            key: p.key,
+            label: LABELS[p.key],
+            covered: p.covered,
+            viaTag: p.viaTag && p.matching.length === 0, // known for it, but no listed activity
+            activities: p.matching.slice(0, 3).map(slimActivity),
+          })),
+          matchedPlaces: matchedPlaces.map(slimActivity),
+        };
+      }),
     });
-    res.set?.("Cache-Control", "public, max-age=3600");
-    res.json({ destinations });
   } catch (err) { next(err); }
 }
 

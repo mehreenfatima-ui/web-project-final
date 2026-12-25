@@ -5,8 +5,7 @@
     "install:all": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n server,client -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "seed": "npm run seed --prefix server",
-    "seed:force": "npm run seed:force --prefix server",
-    "doctor": "node server/src/doctor.js"
+    "seed:force": "npm run seed:force --prefix server"
   },
   "devDependencies": {
     "concurrently": "^9.0.1"

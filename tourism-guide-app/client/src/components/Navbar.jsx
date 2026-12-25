@@ -9,7 +9,7 @@ export default function Navbar() {
         <Link to="/" className="font-bold text-brand text-lg">Tourism Guide</Link>
         <nav className="flex items-center gap-3 text-sm">
           <Link to="/explore" className="font-medium text-gray-700 hover:text-brand">Explore</Link>
-          <Link to="/picture-search" className="font-medium text-gray-700 hover:text-brand">Picture search</Link>
+          <Link to="/discover" className="font-medium text-gray-700 hover:text-brand">Photo search</Link>
           {user && <Link to="/trips" className="font-medium text-gray-700 hover:text-brand">My Trips</Link>}
           {user ? (
             <>

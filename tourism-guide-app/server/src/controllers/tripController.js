@@ -72,7 +72,7 @@ function tripSummary(row, role) {
     role,
     isOwner: role === "owner",
     destination: { id: destination.id, name: destination.name, slug: destination.slug, region: destination.region,
-                   image: destination.image, imageQuery: destination.imageQuery, lat: destination.lat, lng: destination.lng },
+                   image: destination.image, imageQuery: destination.imageQuery },
     total: quote.total,
     remaining: row.budget - quote.total,
     createdAt: row.created_at,
